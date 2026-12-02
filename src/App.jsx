@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import "./index.css";
-import { initialQuestions, demoTeacher, readStorage } from "./data/initialData";
+import {
+  initialQuestions,
+  initialSessions,
+  demoTeacher,
+  readStorage,
+} from "./data/initialData";
 import Sidebar from "./components/Sidebar";
 import RightPanel from "./components/RightPanel";
 import AuthPage from "./pages/AuthPage";
@@ -19,6 +24,9 @@ export default function App() {
   );
   const [questions, setQuestions] = useState(() =>
     readStorage("edu_questions", initialQuestions)
+  );
+  const [sessions, setSessions] = useState(() =>
+    readStorage("edu_sessions", initialSessions || [])
   );
   const [scores, setScores] = useState(() => readStorage("edu_scores", []));
   const [user, setUser] = useState(() => readStorage("edu_user", null));
@@ -50,6 +58,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("edu_questions", JSON.stringify(questions));
   }, [questions]);
+
+  useEffect(() => {
+    localStorage.setItem("edu_sessions", JSON.stringify(sessions));
+  }, [sessions]);
 
   useEffect(() => {
     localStorage.setItem("edu_scores", JSON.stringify(scores));
@@ -100,6 +112,7 @@ export default function App() {
       )
     ) {
       setQuestions(initialQuestions);
+      setSessions(initialSessions || []);
       setScores([]);
       alert("Data berhasil direset!");
     }
@@ -154,9 +167,13 @@ export default function App() {
     }
   }
 
-  function startQuiz() {
+  function startQuiz(limitCount) {
     if (questions.length === 0) return alert("Belum ada soal yang tersedia.");
-    setQuizList([...questions]);
+    const list =
+      limitCount && Number(limitCount) > 0
+        ? questions.slice(0, Number(limitCount))
+        : [...questions];
+    setQuizList(list);
     setQuizIndex(0);
     setSelected("");
     setCorrectCount(0);
@@ -205,7 +222,6 @@ export default function App() {
     );
   }
 
-  // Daftar 6 Menu Lengkap seperti desain DOLAN
   const menu = [
     { id: "home", label: "Beranda", icon: "⌂" },
     ...(isTeacher ? [{ id: "questions", label: "Bank soal", icon: "☰" }] : []),
@@ -215,10 +231,13 @@ export default function App() {
     { id: "settings", label: "Pengaturan", icon: "⚙" },
   ];
 
-  const activeNavPage = page === "playingQuiz" || page === "result" ? "quiz" : page;
+  const activeNavPage =
+    page === "playingQuiz" || page === "result" ? "quiz" : page;
 
   return (
-    <div className={page === "home" ? "app-layout three-col" : "app-layout two-col"}>
+    <div
+      className={page === "home" ? "app-layout three-col" : "app-layout two-col"}
+    >
       <Sidebar
         menu={menu}
         page={activeNavPage}
@@ -298,7 +317,12 @@ export default function App() {
         )}
 
         {page === "quiz" && (
-          <SessionsPage startQuiz={startQuiz} setPage={setPage} />
+          <SessionsPage
+            sessions={sessions}
+            setSessions={setSessions}
+            startQuiz={startQuiz}
+            setPage={setPage}
+          />
         )}
 
         {(page === "playingQuiz" || page === "result") && (
