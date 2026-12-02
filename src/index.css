@@ -743,3 +743,221 @@ th { color: #64748b; font-weight: 600; }
 .action-btn.soft { background: #eff6ff; color: #2563eb; }
 .action-btn.ghost { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
 .action-btn.danger-soft { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+
+
+/* Form Buat / Edit Sesi Game */
+.back-link {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.step-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 0.8fr;
+  gap: 14px;
+}
+
+.step-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.template-box {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+}
+
+.template-box.selected {
+  border-color: #2563eb;
+  background: #f8fbff;
+}
+
+.template-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tag-badge.orange { background: #ffedd5; color: #ea580c; }
+.tag-badge.green { background: #d1fae5; color: #059669; }
+.tag-badge.gray { background: #f1f5f9; color: #64748b; }
+
+.template-box p {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.blue-meta {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mode-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mode-pill {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: #4338ca;
+  color: #ffffff;
+  border-color: #4338ca;
+}
+
+.dark-launch-bar {
+  background: #18181b;
+  color: #ffffff;
+  padding: 14px 20px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dark-launch-bar span {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.dark-launch-bar strong {
+  font-size: 13px;
+}
+
+.launch-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.secondary-dark-btn {
+  background: #27272a;
+  color: #e4e4e7;
+  border: 1px solid #3f3f46;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orange-launch-btn {
+  background: #ea580c;
+  color: #ffffff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Halaman Laporan & Pengaturan */
+.report-container,
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.score-pill {
+  background: #dbeafe;
+  color: #2563eb;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 10px;
+}
+
+.status-pass {
+  background: #d1fae5;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.status-remedial {
+  background: #ffedd5;
+  color: #ea580c;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.success-text {
+  color: #059669;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-text {
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 16px;
+}
+
+.danger-zone {
+  border: 1px solid #fecaca;
+}
+
+/* Responsif Layar Kecil / Tablet */
+@media (max-width: 1024px) {
+  .app-layout.three-col,
+  .app-layout.two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-row,
+  .session-summary-grid,
+  .template-grid,
+  .step-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
