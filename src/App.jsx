@@ -280,6 +280,7 @@ export default function App() {
             scores={scores}
             questions={questions}
             accounts={accounts}
+            setPage={setPage}
           />
         )}
 
