@@ -8,7 +8,8 @@ import HomePage from "./pages/HomePage";
 import QuestionBankPage from "./pages/QuestionBankPage";
 import QuestionFormPage from "./pages/QuestionFormPage";
 import AccountsPage from "./pages/AccountsPage";
-import LeaderboardPage from "./pages/LeaderboardPage";
+import ReportPage from "./pages/ReportPage";
+import SettingsPage from "./pages/SettingsPage";
 import QuizPage from "./pages/QuizPage";
 
 export default function App() {
@@ -55,7 +56,7 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("edu_user", JSON.stringify(user));
-    if (user) setPage("home");
+    if (user && page === "login") setPage("home");
   }, [user]);
 
   const isTeacher = user?.role === "guru";
@@ -67,6 +68,7 @@ export default function App() {
     );
     if (!found) return alert("Email atau password salah!");
     setUser(found);
+    setPage("home");
   }
 
   function register(e) {
@@ -80,6 +82,7 @@ export default function App() {
     const newAccount = { name, email, password, role: "siswa" };
     setAccounts([...accounts, newAccount]);
     setUser(newAccount);
+    setPage("home");
   }
 
   function logout() {
@@ -87,6 +90,18 @@ export default function App() {
     setPage("login");
     setEmail("");
     setPassword("");
+  }
+
+  function resetAllData() {
+    if (
+      window.confirm(
+        "Yakin ingin mereset semua soal ke awal dan menghapus riwayat nilai?"
+      )
+    ) {
+      setQuestions(initialQuestions);
+      setScores([]);
+      alert("Data berhasil direset!");
+    }
   }
 
   function resetQuestionForm() {
@@ -189,18 +204,18 @@ export default function App() {
     );
   }
 
-  // Susunan menu seperti desain DOLAN
+  // Daftar 6 Menu Lengkap seperti desain DOLAN
   const menu = [
     { id: "home", label: "Beranda", icon: "⌂" },
     ...(isTeacher ? [{ id: "questions", label: "Bank soal", icon: "☰" }] : []),
     { id: "quiz", label: "Sesi game", icon: "🎮" },
     { id: "accounts", label: "Kelas & siswa", icon: "👥" },
-    { id: "leaderboard", label: "Laporan", icon: "📊" },
+    { id: "report", label: "Laporan", icon: "📊" },
+    { id: "settings", label: "Pengaturan", icon: "⚙" },
   ];
 
   return (
     <div className={page === "home" ? "app-layout three-col" : "app-layout two-col"}>
-      {/* Sidebar Kiri */}
       <Sidebar
         menu={menu}
         page={page}
@@ -212,7 +227,6 @@ export default function App() {
         startQuiz={startQuiz}
       />
 
-      {/* Konten Utama Tengah */}
       <main className="main-content">
         {page === "home" && (
           <HomePage
@@ -261,7 +275,24 @@ export default function App() {
           />
         )}
 
-        {page === "leaderboard" && <LeaderboardPage scores={scores} />}
+        {page === "report" && (
+          <ReportPage
+            scores={scores}
+            questions={questions}
+            accounts={accounts}
+          />
+        )}
+
+        {page === "settings" && (
+          <SettingsPage
+            user={user}
+            setUser={setUser}
+            accounts={accounts}
+            setAccounts={setAccounts}
+            isTeacher={isTeacher}
+            resetAllData={resetAllData}
+          />
+        )}
 
         {(page === "quiz" || page === "result") && (
           <QuizPage
@@ -277,7 +308,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Panel Informasi Kanan (Muncul di Beranda) */}
       {page === "home" && (
         <RightPanel
           totalQuestions={questions.length}
