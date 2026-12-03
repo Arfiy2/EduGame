@@ -10,6 +10,7 @@ import QuestionFormPage from "./pages/QuestionFormPage";
 import AccountsPage from "./pages/AccountsPage";
 import ReportPage from "./pages/ReportPage";
 import SettingsPage from "./pages/SettingsPage";
+import SessionsPage from "./pages/SessionsPage";
 import QuizPage from "./pages/QuizPage";
 
 export default function App() {
@@ -57,7 +58,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("edu_user", JSON.stringify(user));
     if (user && page === "login") setPage("home");
-  }, [user]);
+  }, [user, page]);
 
   const isTeacher = user?.role === "guru";
 
@@ -159,7 +160,7 @@ export default function App() {
     setQuizIndex(0);
     setSelected("");
     setCorrectCount(0);
-    setPage("quiz");
+    setPage("playingQuiz");
   }
 
   function nextQuestion() {
@@ -214,11 +215,13 @@ export default function App() {
     { id: "settings", label: "Pengaturan", icon: "⚙" },
   ];
 
+  const activeNavPage = page === "playingQuiz" || page === "result" ? "quiz" : page;
+
   return (
     <div className={page === "home" ? "app-layout three-col" : "app-layout two-col"}>
       <Sidebar
         menu={menu}
-        page={page}
+        page={activeNavPage}
         setPage={setPage}
         user={user}
         isTeacher={isTeacher}
@@ -294,7 +297,11 @@ export default function App() {
           />
         )}
 
-        {(page === "quiz" || page === "result") && (
+        {page === "quiz" && (
+          <SessionsPage startQuiz={startQuiz} setPage={setPage} />
+        )}
+
+        {(page === "playingQuiz" || page === "result") && (
           <QuizPage
             page={page}
             quizList={quizList}
