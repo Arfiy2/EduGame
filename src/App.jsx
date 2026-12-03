@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import "./index.css";
-import { initialQuestions, demoTeacher, readStorage } from "./data/initialData";
+import {
+  initialQuestions,
+  initialSessions,
+  demoTeacher,
+  readStorage,
+} from "./data/initialData";
 import Sidebar from "./components/Sidebar";
 import RightPanel from "./components/RightPanel";
 import AuthPage from "./pages/AuthPage";
@@ -10,6 +15,7 @@ import QuestionFormPage from "./pages/QuestionFormPage";
 import AccountsPage from "./pages/AccountsPage";
 import ReportPage from "./pages/ReportPage";
 import SettingsPage from "./pages/SettingsPage";
+import SessionsPage from "./pages/SessionsPage";
 import QuizPage from "./pages/QuizPage";
 
 export default function App() {
@@ -18,6 +24,9 @@ export default function App() {
   );
   const [questions, setQuestions] = useState(() =>
     readStorage("edu_questions", initialQuestions)
+  );
+  const [sessions, setSessions] = useState(() =>
+    readStorage("edu_sessions", initialSessions || [])
   );
   const [scores, setScores] = useState(() => readStorage("edu_scores", []));
   const [user, setUser] = useState(() => readStorage("edu_user", null));
@@ -51,13 +60,17 @@ export default function App() {
   }, [questions]);
 
   useEffect(() => {
+    localStorage.setItem("edu_sessions", JSON.stringify(sessions));
+  }, [sessions]);
+
+  useEffect(() => {
     localStorage.setItem("edu_scores", JSON.stringify(scores));
   }, [scores]);
 
   useEffect(() => {
     localStorage.setItem("edu_user", JSON.stringify(user));
     if (user && page === "login") setPage("home");
-  }, [user]);
+  }, [user, page]);
 
   const isTeacher = user?.role === "guru";
 
@@ -99,6 +112,7 @@ export default function App() {
       )
     ) {
       setQuestions(initialQuestions);
+      setSessions(initialSessions || []);
       setScores([]);
       alert("Data berhasil direset!");
     }
@@ -153,13 +167,17 @@ export default function App() {
     }
   }
 
-  function startQuiz() {
+  function startQuiz(limitCount) {
     if (questions.length === 0) return alert("Belum ada soal yang tersedia.");
-    setQuizList([...questions]);
+    const list =
+      limitCount && Number(limitCount) > 0
+        ? questions.slice(0, Number(limitCount))
+        : [...questions];
+    setQuizList(list);
     setQuizIndex(0);
     setSelected("");
     setCorrectCount(0);
-    setPage("quiz");
+    setPage("playingQuiz");
   }
 
   function nextQuestion() {
@@ -204,7 +222,6 @@ export default function App() {
     );
   }
 
-  // Daftar 6 Menu Lengkap seperti desain DOLAN
   const menu = [
     { id: "home", label: "Beranda", icon: "⌂" },
     ...(isTeacher ? [{ id: "questions", label: "Bank soal", icon: "☰" }] : []),
@@ -214,11 +231,16 @@ export default function App() {
     { id: "settings", label: "Pengaturan", icon: "⚙" },
   ];
 
+  const activeNavPage =
+    page === "playingQuiz" || page === "result" ? "quiz" : page;
+
   return (
-    <div className={page === "home" ? "app-layout three-col" : "app-layout two-col"}>
+    <div
+      className={page === "home" ? "app-layout three-col" : "app-layout two-col"}
+    >
       <Sidebar
         menu={menu}
-        page={page}
+        page={activeNavPage}
         setPage={setPage}
         user={user}
         isTeacher={isTeacher}
@@ -294,7 +316,16 @@ export default function App() {
           />
         )}
 
-        {(page === "quiz" || page === "result") && (
+        {page === "quiz" && (
+          <SessionsPage
+            sessions={sessions}
+            setSessions={setSessions}
+            startQuiz={startQuiz}
+            setPage={setPage}
+          />
+        )}
+
+        {(page === "playingQuiz" || page === "result") && (
           <QuizPage
             page={page}
             quizList={quizList}
