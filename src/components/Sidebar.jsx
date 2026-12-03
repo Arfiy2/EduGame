@@ -6,7 +6,6 @@ export default function Sidebar({
   isTeacher,
   logout,
   resetQuestionForm,
-  startQuiz,
 }) {
   return (
     <aside className="sidebar">
@@ -22,11 +21,7 @@ export default function Sidebar({
             className={page === item.id ? "nav-item active" : "nav-item"}
             onClick={() => {
               resetQuestionForm();
-              if (item.id === "quiz") {
-                startQuiz();
-              } else {
-                setPage(item.id);
-              }
+              setPage(item.id);
             }}
           >
             <span className="nav-icon">{item.icon}</span>
