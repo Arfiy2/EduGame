@@ -1104,3 +1104,259 @@ th { color: #64748b; font-weight: 600; }
   align-items: center;
   color: #64748b;
 }
+
+
+
+/* =========================================
+   STYLING HALAMAN SESI GAME (SESUAI GAMBAR 2)
+   ========================================= */
+.sessions-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sessions-header-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+}
+
+.sessions-header-card h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.sessions-header-card p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+/* 3 Kartu Ringkasan Status */
+.session-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.summary-pill-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+}
+
+.summary-num {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.summary-num.green {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.summary-num.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.summary-num.orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.summary-pill-card strong {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.summary-pill-card small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Filter Tabs */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-tab {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-tab:hover {
+  background: #f8fafc;
+}
+
+.filter-tab.active {
+  background: #1e293b;
+  color: #ffffff;
+  border-color: #1e293b;
+}
+
+/* Tabel Sesi Game */
+.session-table-card {
+  padding: 10px 20px 18px;
+}
+
+.session-table td {
+  padding: 14px 12px;
+  vertical-align: middle;
+}
+
+.session-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.session-sub {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.class-cell {
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.template-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.template-badge.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.template-badge.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge.berlangsung {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.status-badge.terjadwal {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.status-badge.selesai {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status-badge.draf {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+/* Tombol Aksi di Tabel */
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.action-btn {
+  border: 1px solid transparent;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.action-btn.teal {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.action-btn.soft {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.action-btn.ghost {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.action-btn.ghost:hover {
+  background: #f8fafc;
+}
+
+.action-btn.danger-soft {
+  background: #fff5f5;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.action-btn.danger-soft:hover {
+  background: #fee2e2;
+}
+
+/* Responsif */
+@media (max-width: 1024px) {
+  .session-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sessions-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
