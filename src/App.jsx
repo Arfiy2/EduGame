@@ -18,6 +18,8 @@ import SettingsPage from "./pages/SettingsPage";
 import SessionsPage from "./pages/SessionsPage";
 import QuizPage from "./pages/QuizPage";
 
+const API_URL = "http://localhost:5000/api";
+
 export default function App() {
   const [accounts, setAccounts] = useState(() =>
     readStorage("edu_accounts", [demoTeacher])
@@ -51,6 +53,20 @@ export default function App() {
   const [selected, setSelected] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
 
+  // Ambil data soal dari MySQL via Express saat pertama kali dibuka
+  useEffect(() => {
+    fetch(`${API_URL}/soal`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setQuestions(data);
+        }
+      })
+      .catch(() => {
+        console.warn("Server Express belum aktif, menggunakan data soal lokal.");
+      });
+  }, []);
+
   useEffect(() => {
     localStorage.setItem("edu_accounts", JSON.stringify(accounts));
   }, [accounts]);
@@ -74,14 +90,33 @@ export default function App() {
 
   const isTeacher = user?.role === "guru";
 
-  function login(e) {
+  // Login terhubung ke Express + MySQL (dengan fallback lokal jika server mati)
+  async function login(e) {
     e.preventDefault();
-    const found = accounts.find(
-      (acc) => acc.email === email && acc.password === password
-    );
-    if (!found) return alert("Email atau password salah!");
-    setUser(found);
-    setPage("home");
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        return alert(data.message || "Email atau password salah!");
+      }
+
+      localStorage.setItem("dolan_token", data.token);
+      setUser(data.user);
+      setPage("home");
+    } catch {
+      // Fallback jika backend belum dijalankan
+      const found = accounts.find(
+        (acc) => acc.email === email && acc.password === password
+      );
+      if (!found) return alert("Email atau password salah!");
+      setUser(found);
+      setPage("home");
+    }
   }
 
   function register(e) {
@@ -99,6 +134,7 @@ export default function App() {
   }
 
   function logout() {
+    localStorage.removeItem("dolan_token");
     setUser(null);
     setPage("login");
     setEmail("");
@@ -126,28 +162,63 @@ export default function App() {
     setAnswer("");
   }
 
-  function saveQuestion(e) {
+  // Simpan soal baru langsung ke MySQL via Express
+  async function saveQuestion(e) {
     e.preventDefault();
     if (!questionText.trim() || options.some((opt) => !opt.trim()) || !answer) {
       return alert("Lengkapi soal, pilihan jawaban, dan kunci jawaban!");
     }
-    const questionData = {
-      id: editingId || Date.now(),
-      category,
-      question: questionText,
-      options,
-      answer,
-    };
 
     if (editingId) {
+      const questionData = {
+        id: editingId,
+        category,
+        question: questionText,
+        options,
+        answer,
+      };
       setQuestions(
         questions.map((item) => (item.id === editingId ? questionData : item))
       );
       alert("Soal berhasil diperbarui!");
-    } else {
-      setQuestions([...questions, questionData]);
-      alert("Soal berhasil ditambahkan!");
+      resetQuestionForm();
+      setPage("questions");
+      return;
     }
+
+    try {
+      const res = await fetch(`${API_URL}/soal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kuis_id: 1,
+          category,
+          question: questionText,
+          options,
+          answer,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Gagal menyimpan ke database");
+
+      // Ambil ulang daftar soal terbaru dari MySQL
+      const updatedRes = await fetch(`${API_URL}/soal`);
+      const updatedSoal = await updatedRes.json();
+      setQuestions(updatedSoal);
+      alert("Soal berhasil disimpan ke database MySQL!");
+    } catch {
+      // Fallback simpan lokal jika server Express mati
+      const questionData = {
+        id: Date.now(),
+        category,
+        question: questionText,
+        options,
+        answer,
+      };
+      setQuestions([...questions, questionData]);
+      alert("Soal disimpan secara lokal (server Express belum aktif).");
+    }
+
     resetQuestionForm();
     setPage("questions");
   }
@@ -161,10 +232,16 @@ export default function App() {
     setPage("addQuestion");
   }
 
-  function deleteQuestion(id) {
-    if (window.confirm("Yakin ingin menghapus soal ini?")) {
-      setQuestions(questions.filter((item) => item.id !== id));
+  // Hapus soal dari MySQL via Express
+  async function deleteQuestion(id) {
+    if (!window.confirm("Yakin ingin menghapus soal ini?")) return;
+
+    try {
+      await fetch(`${API_URL}/soal/${id}`, { method: "DELETE" });
+    } catch {
+      console.warn("Menghapus dari state lokal.");
     }
+    setQuestions(questions.filter((item) => item.id !== id));
   }
 
   function startQuiz(limitCount) {
