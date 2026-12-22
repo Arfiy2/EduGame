@@ -1110,6 +1110,478 @@ th { color: #64748b; font-weight: 600; }
 /* =========================================
    STYLING HALAMAN SESI GAME (SESUAI GAMBAR 2)
    ========================================= */
+  /* =========================================
+   STYLING HALAMAN SESI GAME (SessionsPage)
+   ========================================= */
+
+.sessions-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header Card */
+.sessions-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sessions-header-card h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.sessions-header-card p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.primary-button {
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primary-button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Kartu Ringkasan Status (Berlangsung, Terjadwal, Draf) */
+.session-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.summary-pill-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.summary-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.summary-num.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.summary-num.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.summary-num.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.summary-pill-card strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.summary-pill-card small {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Tab Filter Kapsul (Semua, Berlangsung, Terjadwal, Selesai, Draf) */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-tab {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-tab:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.filter-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+/* Kartu & Tabel Daftar Sesi */
+.content-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.session-table-card {
+  padding: 8px 20px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.session-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.session-table th {
+  padding: 16px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.session-table td {
+  padding: 16px 12px;
+  font-size: 14px;
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.session-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.session-title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.session-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.class-cell {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Badge Template & Status */
+.template-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.template-badge.orange {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.template-badge.green {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-badge.berlangsung {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.terjadwal {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.selesai {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status-badge.draf {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* Tombol Aksi di Tabel */
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn {
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.action-btn.teal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.action-btn.teal:hover {
+  background: #99f6e4;
+}
+
+.action-btn.soft {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.action-btn.soft:hover {
+  background: #dbeafe;
+}
+
+.action-btn.ghost {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.action-btn.ghost:hover {
+  background: #f8fafc;
+}
+
+.action-btn.danger-soft {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.action-btn.danger-soft:hover {
+  background: #fee2e2;
+}
+
+/* =========================================
+   STYLING FORM BUAT / EDIT SESI
+   ========================================= */
+
+.back-link {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  align-self: flex-start;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.step-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.step-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.content-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.content-card input,
+.content-card select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.template-box {
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.template-box:hover {
+  border-color: #93c5fd;
+}
+
+.template-box.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.template-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.template-box p {
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.tag-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.tag-badge.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.tag-badge.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tag-badge.gray {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.blue-meta {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.mode-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mode-pill {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.dark-launch-bar {
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.launch-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.secondary-dark-btn {
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orange-launch-btn {
+  background: #f97316;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .sessions-wrapper {
   display: flex;
   flex-direction: column;
