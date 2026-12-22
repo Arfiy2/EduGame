@@ -53,19 +53,26 @@ export default function App() {
   const [selected, setSelected] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
 
-  // Ambil data soal dari MySQL via Express saat pertama kali dibuka
+  // Ambil data soal dari MySQL via Express memakai token JWT setiap kali user login/berubah
   useEffect(() => {
-    fetch(`${API_URL}/soal`)
+    if (!user) return;
+    const token = localStorage.getItem("dolan_token");
+    if (!token) return;
+
+    fetch(`${API_URL}/soal`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
+          // Izinkan array kosong [] agar akun guru baru mulai dari bersih
           setQuestions(data);
         }
       })
       .catch(() => {
         console.warn("Server Express belum aktif, menggunakan data soal lokal.");
       });
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     localStorage.setItem("edu_accounts", JSON.stringify(accounts));
@@ -106,6 +113,9 @@ export default function App() {
       }
 
       localStorage.setItem("dolan_token", data.token);
+      setQuestions([]);
+      setSessions([]);
+      setScores([]);
       setUser(data.user);
       setPage("home");
     } catch {
@@ -119,23 +129,63 @@ export default function App() {
     }
   }
 
-  function register(e) {
+  // Register guru baru terhubung ke Express + MySQL
+  async function register(e) {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !password.trim()) {
       return alert("Lengkapi semua data!");
     }
-    if (accounts.some((acc) => acc.email === email)) {
-      return alert("Email sudah terdaftar!");
+
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          nama: name,
+          email,
+          password,
+          role: "guru",
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        return alert(data.message || "Gagal mendaftar akun!");
+      }
+
+      if (data.token) {
+        localStorage.setItem("dolan_token", data.token);
+      }
+
+      // Kosongkan state agar akun guru baru mulai dari bersih
+      setQuestions([]);
+      setSessions([]);
+      setScores([]);
+      setUser(data.user || { name, email, role: "guru" });
+      setPage("home");
+    } catch {
+      // Fallback lokal jika server Express mati
+      if (accounts.some((acc) => acc.email === email)) {
+        return alert("Email sudah terdaftar!");
+      }
+      const newAccount = { name, email, password, role: "guru" };
+      setAccounts([...accounts, newAccount]);
+      setQuestions([]);
+      setSessions([]);
+      setScores([]);
+      setUser(newAccount);
+      setPage("home");
     }
-    const newAccount = { name, email, password, role: "siswa" };
-    setAccounts([...accounts, newAccount]);
-    setUser(newAccount);
-    setPage("home");
   }
 
+  // Logout & bersihkan data state akun sebelumnya
   function logout() {
     localStorage.removeItem("dolan_token");
     setUser(null);
+    setQuestions([]);
+    setSessions([]);
+    setScores([]);
     setPage("login");
     setEmail("");
     setPassword("");
@@ -186,10 +236,16 @@ export default function App() {
       return;
     }
 
+    const token = localStorage.getItem("dolan_token");
+    const headers = {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
     try {
       const res = await fetch(`${API_URL}/soal`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           kuis_id: 1,
           category,
@@ -201,10 +257,14 @@ export default function App() {
 
       if (!res.ok) throw new Error("Gagal menyimpan ke database");
 
-      // Ambil ulang daftar soal terbaru dari MySQL
-      const updatedRes = await fetch(`${API_URL}/soal`);
+      // Ambil ulang daftar soal terbaru milik guru ini dari MySQL
+      const updatedRes = await fetch(`${API_URL}/soal`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const updatedSoal = await updatedRes.json();
-      setQuestions(updatedSoal);
+      if (Array.isArray(updatedSoal)) {
+        setQuestions(updatedSoal);
+      }
       alert("Soal berhasil disimpan ke database MySQL!");
     } catch {
       // Fallback simpan lokal jika server Express mati
@@ -236,8 +296,12 @@ export default function App() {
   async function deleteQuestion(id) {
     if (!window.confirm("Yakin ingin menghapus soal ini?")) return;
 
+    const token = localStorage.getItem("dolan_token");
     try {
-      await fetch(`${API_URL}/soal/${id}`, { method: "DELETE" });
+      await fetch(`${API_URL}/soal/${id}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
     } catch {
       console.warn("Menghapus dari state lokal.");
     }
