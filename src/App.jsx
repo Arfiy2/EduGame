@@ -100,11 +100,14 @@ export default function App() {
   // Login terhubung ke Express + MySQL (dengan fallback lokal jika server mati)
   async function login(e) {
     e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: cleanEmail, password: cleanPassword }),
       });
       const data = await res.json();
 
@@ -121,7 +124,9 @@ export default function App() {
     } catch {
       // Fallback jika backend belum dijalankan
       const found = accounts.find(
-        (acc) => acc.email === email && acc.password === password
+        (acc) =>
+          acc.email.trim().toLowerCase() === cleanEmail &&
+          acc.password === cleanPassword
       );
       if (!found) return alert("Email atau password salah!");
       setUser(found);
@@ -132,7 +137,11 @@ export default function App() {
   // Register guru baru terhubung ke Express + MySQL
   async function register(e) {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
+    if (!cleanName || !cleanEmail || !cleanPassword) {
       return alert("Lengkapi semua data!");
     }
 
@@ -141,10 +150,10 @@ export default function App() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          nama: name,
-          email,
-          password,
+          name: cleanName,
+          nama: cleanName,
+          email: cleanEmail,
+          password: cleanPassword,
           role: "guru",
         }),
       });
@@ -162,15 +171,22 @@ export default function App() {
       setQuestions([]);
       setSessions([]);
       setScores([]);
-      setUser(data.user || { name, email, role: "guru" });
+      setUser(data.user || { name: cleanName, email: cleanEmail, role: "guru" });
       setPage("home");
     } catch {
       // Fallback lokal jika server Express mati
-      if (accounts.some((acc) => acc.email === email)) {
+      if (accounts.some((acc) => acc.email.trim().toLowerCase() === cleanEmail)) {
         return alert("Email sudah terdaftar!");
       }
-      const newAccount = { name, email, password, role: "guru" };
-      setAccounts([...accounts, newAccount]);
+      const newAccount = {
+        name: cleanName,
+        email: cleanEmail,
+        password: cleanPassword,
+        role: "guru",
+      };
+      const updatedAccounts = [...accounts, newAccount];
+      setAccounts(updatedAccounts);
+      localStorage.setItem("edu_accounts", JSON.stringify(updatedAccounts));
       setQuestions([]);
       setSessions([]);
       setScores([]);
